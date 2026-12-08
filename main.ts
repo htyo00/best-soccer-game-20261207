@@ -1,19 +1,18 @@
 // Kampung Cup — the entrypoint for this submission. It takes the finished game in game/
-// (a 5-a-side street soccer match, Kancil FC vs Komodo FC, plain static files a browser
-// loads offline), copies game/ and screenshots/ into the output directory, and then asks
-// the vendored make.fun library to write dossier.json there, the summary the judge reads.
-// Nothing here plays the game or touches its files; it only hands the entry in, and it
-// stops loudly instead of handing in a broken one.
+// (a 5-a-side street soccer match under floodlights: pick one of four clubs, charged
+// shots, a match feed, plain static files a browser loads offline), copies game/ and
+// screenshots/ into the output directory, and then asks the vendored make.fun library
+// to write dossier.json there, the summary the judge reads. Nothing here plays the game
+// or touches its files; it only hands the entry in, and it stops loudly instead of
+// handing in a broken one.
 
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// judge reads, with the vendored make.fun library. v2 of this entry adds a night match under
+// floodlights, a four-club picker, charged shots and a match feed on top of the v1 street game;
+// the hand-in itself is unchanged, still plain static files and the same dossier step.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

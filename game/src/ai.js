@@ -87,10 +87,10 @@ export function createAi(world, random) {
     }
     const cmd = steer(player, tx, ty, foeDistance < 120 && player.stamina > 30);
     if (player.cool > 0) return cmd;
-    if (distGoal < 350 && foeDistance > 26) {
+    if (distGoal < 340 && foeDistance > 26) {
       // Close enough and not smothered: have a shot (more likely the closer we are).
       if (random.next() < clamp(1.15 - distGoal / 420, 0.25, 0.9)) {
-        player.cool = 0.9;
+        player.cool = 0.95;
         return { ...cmd, shoot: true };
       }
     }

@@ -2,11 +2,12 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/htyo00/best-soccer-game-20261207/rank.svg)](https://make.fun/c/best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/htyo00/best-soccer-game-20261207/reward.svg)](https://make.fun/c/best-soccer-game-20261207-1600)
 
-# Kampung Cup — Kancil FC vs Komodo FC
+# Kampung Cup — night match under the floodlights
 
 A 5-a-side street soccer game, built for the
 [make.fun best soccer game bounty](https://make.fun/c/best-soccer-game-20261207-1600).
-Two original clubs, two 45-minute halves, and a match that can end.
+Four original clubs to pick from, a night match under floodlights, two 45-minute
+halves, and a match that can end.
 
 ## Play it
 
@@ -21,21 +22,25 @@ synthesised with WebAudio.
 
 ## Controls
 
-- **WASD / Arrow keys** — move the ringed shirt (the Kancil player nearest the ball)
+- **WASD / Arrow keys** — move the ringed shirt (the home player nearest the ball)
 - **Shift** — sprint (drains stamina, recovers while walking or standing)
 - **Space / X** — pass to the best team-mate
-- **C / Z** — shoot at the goal
-- **Click** — pass toward the click; **Right-click / Shift+click** — shoot toward the click
+- **Hold C / Z, then release** — charged shot (tap for a weak shot, hold up to 0.7s for a rocket)
+- **Click** — pass toward the click; **Shift+click** — quick shot toward the click; **hold Right-click, release** — charged shot toward the click
+- **← / → on the title screen (or click a club chip)** — pick your club; the away club is the next one along
 - **P / Esc** — pause
 
 ## The game
 
-- Passing, pressing, shooting and stamina that reward shaping a move
+- Pick from four clubs (Kancil, Komodo, Garuda, Badak) on the title screen
+- Passing, pressing, charged shooting and stamina that reward shaping a move
 - Team-mates spread into space; the nearest opponents press the carrier; the keeper
   guards his line, rushes loose balls and parries fast shots
 - Throw-ins, corners and goal kicks; kick-off after every goal; half time, then full time
   with a result screen and match stats (shots, passes, saves)
-- A crowd that bounces and roars on every goal, with synthesised kicks, whistles and cheers
+- A match feed of the last three events (goals, saves, half/full time) with the minute
+- A crowd in tiered stands that bounces and roars on every goal, with synthesised
+  kicks, whistles and cheers
 
 ## Layout
 

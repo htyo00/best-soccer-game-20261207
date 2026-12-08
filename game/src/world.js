@@ -6,9 +6,9 @@
 // controlled player (the shirt nearest the ball on Kancil FC).
 
 import {
-  BALL, FORMATION, GOAL, GOAL_SECONDS, HALF_SECONDS, HALFTIME_SECONDS, KICKOFF_SECONDS,
-  PITCH, PRESS_RADIUS, PRESS_SECONDS, RESTART_SECONDS, STAMINA, TEAMS, TRAP_MAX_SPEED,
-  TRAP_RADIUS,
+  BALL, CLUBS, FORMATION, GOAL, GOAL_SECONDS, HALF_SECONDS, HALFTIME_SECONDS, KEEPER,
+  KICKOFF_SECONDS, PITCH, PRESS_RADIUS, PRESS_SECONDS, RESTART_SECONDS, STAMINA, TEAMS,
+  TRAP_MAX_SPEED, TRAP_RADIUS,
 } from './config.js';
 
 export const EVENT_GOAL = 1;
@@ -68,7 +68,31 @@ export function createWorld(random) {
     stats: { shots: [0, 0], passes: [0, 0], saves: [0, 0] },
     controlled: 3,
     time: 0,
+    /** The two clubs playing (default Kancil vs Komodo; the title screen can pick others). */
+    teams: TEAMS.slice(),
+    homeIdx: 0,
+    awayIdx: 1,
+    /** The match feed: newest first, at most 3 lines of {minute, text}. */
+    events: [],
   };
+
+  /** The clock as a match minute: 75 real seconds a half stand for 45 minutes. */
+  function matchMinute() {
+    return Math.floor((state.clock / HALF_SECONDS) * 45) + (state.half - 1) * 45;
+  }
+
+  /** Add one line to the match feed, newest first, keeping at most 3. */
+  function logEvent(text) {
+    state.events.unshift({ minute: matchMinute(), text });
+    if (state.events.length > 3) state.events.length = 3;
+  }
+
+  /** Pick the clubs for the next kick-off (home first). Call before reset(). */
+  function setClubs(homeIdx, awayIdx) {
+    state.homeIdx = homeIdx;
+    state.awayIdx = awayIdx;
+    state.teams = [CLUBS[homeIdx], CLUBS[awayIdx]];
+  }
 
   /** +1 when `team` attacks the right-hand goal, -1 when it attacks the left. */
   function attackDir(team) {
@@ -143,6 +167,7 @@ export function createWorld(random) {
     state.crowd = 0.2;
     state.stats = { shots: [0, 0], passes: [0, 0], saves: [0, 0] };
     state.time = 0;
+    state.events = [];
     for (const player of players) player.stamina = STAMINA.max;
     setupKickoff(0);
   }
@@ -248,7 +273,16 @@ export function createWorld(random) {
     return EVENT_PASS;
   }
 
-  function doShoot(player, target) {
+  /**
+   * Shoot at the goal. `power` is 0..1 (a held, charged shot): the ball leaves at
+   * 620 + 360 * power. A harder shot stays flatter — a high ball clears the bar
+   * (barZ 26), so the lift stays small and grows only slightly with power. No power
+   * given means a quick shot, the AI's usual (0.38: slower than a charged strike,
+   * so the rushing keeper reaches more of them). The aim is never perfect: a
+   * ±32 px error means some shots miss the mouth entirely, like real shooting.
+   */
+  function doShoot(player, target, power) {
+    const p = power === undefined ? 0.38 : Math.max(0, Math.min(1, power));
     const goalX = attackGoalX(player.team);
     const centreY = CENTRE.y;
     let aimX = goalX;
@@ -262,16 +296,19 @@ export function createWorld(random) {
       const farSide = keeper.y > centreY ? -1 : 1;
       aimY = centreY + farSide * (GOAL.mouth / 2 - 16);
     }
+    // Imperfect aim: the shot can drift wide of the mouth (a goal kick follows).
+    aimY = clamp(aimY + random.range(-32, 32), centreY - GOAL.mouth / 2 - 12, centreY + GOAL.mouth / 2 + 12);
     const dx = aimX - player.x;
     const dy = aimY - player.y;
     const dist = Math.hypot(dx, dy) || 1;
+    const speed = 620 + 360 * p;
     ball.owner = null;
     ball.x = player.x + player.dirX * 14;
     ball.y = player.y + player.dirY * 14;
     ball.z = 0;
-    ball.vx = (dx / dist) * BALL.shootSpeed;
-    ball.vy = (dy / dist) * BALL.shootSpeed;
-    ball.vz = 130 + random.next() * 90;
+    ball.vx = (dx / dist) * speed;
+    ball.vy = (dy / dist) * speed;
+    ball.vz = 80 + p * 30 + random.next() * 50;
     ball.lastTouch = player.team;
     state.stats.shots[player.team] += 1;
     return EVENT_SHOOT;
@@ -331,6 +368,7 @@ export function createWorld(random) {
     ball.vx *= 0.15;
     ball.vy *= 0.15;
     ball.vz = 0;
+    logEvent(`GOAL ${state.teams[team].short}`);
     return EVENT_GOAL;
   }
 
@@ -424,13 +462,14 @@ export function createWorld(random) {
         const goalX = ownGoalX(team);
         const headingHome = (goalX - ball.x) * ball.vx > 0;
         if (!headingHome) continue;
-        if (distance(ball.x, ball.y, keeper.x, keeper.y) < 32) {
-          keeper.saveCool = 0.6;
+        if (distance(ball.x, ball.y, keeper.x, keeper.y) < KEEPER.saveRadius) {
+          keeper.saveCool = KEEPER.saveCool;
           ball.vx = -ball.vx * 0.42 + random.range(-90, 90);
           ball.vy = random.range(-260, 260);
           ball.vz = 210;
           ball.lastTouch = team;
           state.stats.saves[team] += 1;
+          logEvent(`SAVE ${state.teams[team].short}`);
           return EVENT_SAVE;
         }
       }
@@ -538,7 +577,7 @@ export function createWorld(random) {
         if (cmd.pass) {
           events |= doPass(player, cmd.passTarget || null);
         } else if (cmd.shoot) {
-          events |= doShoot(player, cmd.shootTarget || null);
+          events |= doShoot(player, cmd.shootTarget || null, cmd.power);
         }
       }
     }
@@ -557,10 +596,12 @@ export function createWorld(random) {
         state.phase = PHASE_HALFTIME;
         state.phaseTimer = HALFTIME_SECONDS;
         state.clock = HALF_SECONDS;
+        logEvent('HALF TIME');
         events |= EVENT_HALFTIME;
       } else {
         state.phase = PHASE_FULLTIME;
         state.clock = HALF_SECONDS;
+        logEvent('FULL TIME');
         events |= EVENT_FULLTIME;
       }
     }
@@ -569,8 +610,10 @@ export function createWorld(random) {
 
   reset();
   return {
-    state, reset, step, attackDir, attackGoalX, anchor, setupKickoff, random,
-    /** The team names, for the renderer and the screens. */
-    teams: TEAMS,
+    state, reset, step, attackDir, attackGoalX, anchor, setupKickoff, random, setClubs,
+    /** The clubs playing, live: setClubs swaps them, the renderer reads this. */
+    get teams() {
+      return state.teams;
+    },
   };
 }

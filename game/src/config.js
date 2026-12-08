@@ -32,13 +32,15 @@ export const BALL = {
   friction: 0.55,
   stopSpeed: 8,
   passSpeed: 560,
-  shootSpeed: 820,
   gravity: 620,
   bounceDamp: 0.45,
 };
 
-/** The two original clubs. No real club or player names anywhere in this game. */
-export const TEAMS = [
+/** The keeper's parry reach and how soon he can parry again (v2: stronger keeping than v1). */
+export const KEEPER = { saveRadius: 48, saveCool: 0.55 };
+
+/** The four original clubs. No real club or player names anywhere in this game. */
+export const CLUBS = [
   {
     name: 'KANCIL FC',
     short: 'KAN',
@@ -46,6 +48,7 @@ export const TEAMS = [
     trim: '#ffd23f',
     socks: '#7a1608',
     number: '#ffffff',
+    colorWord: 'red',
   },
   {
     name: 'KOMODO FC',
@@ -54,8 +57,33 @@ export const TEAMS = [
     trim: '#7fd4ff',
     socks: '#0a2a52',
     number: '#ffffff',
+    colorWord: 'blue',
+  },
+  {
+    name: 'GARUDA FC',
+    short: 'GAR',
+    primary: '#15924a',
+    trim: '#ffffff',
+    socks: '#0b3d20',
+    number: '#ffffff',
+    colorWord: 'green',
+  },
+  {
+    name: 'BADAK FC',
+    short: 'BAD',
+    primary: '#e07b1f',
+    trim: '#fff3d6',
+    socks: '#5a2d05',
+    number: '#ffffff',
+    colorWord: 'orange',
   },
 ];
+
+/** The default pairing (home Kancil, away Komodo); the title screen can pick another. */
+export const TEAMS = [CLUBS[0], CLUBS[1]];
+
+/** Geometry of the club-picker chips on the title screen (shared by renderer and input). */
+export const CHIP_ROW = { y: 292, h: 44, w: 150, gap: 12 };
 
 /**
  * Where each shirt lines up at kick-off, as a fraction of the pitch measured from its own
@@ -80,11 +108,11 @@ export const STAMINA = {
 };
 
 export const PALETTE = {
-  backdrop: '#0c1a12',
-  stand: '#12291b',
-  standEdge: '#1d3a28',
-  grassA: '#2f9e4f',
-  grassB: '#2a8f47',
+  backdrop: '#08130d',
+  stand: '#0e2015',
+  standEdge: '#16291c',
+  grassA: '#2b8f49',
+  grassB: '#277f42',
   line: 'rgba(255,255,255,0.92)',
   net: 'rgba(255,255,255,0.55)',
   post: '#f4f6f8',
