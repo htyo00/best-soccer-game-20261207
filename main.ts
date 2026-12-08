@@ -1,3 +1,10 @@
+// Kampung Cup — the entrypoint for this submission. It takes the finished game in game/
+// (a 5-a-side street soccer match, Kancil FC vs Komodo FC, plain static files a browser
+// loads offline), copies game/ and screenshots/ into the output directory, and then asks
+// the vendored make.fun library to write dossier.json there, the summary the judge reads.
+// Nothing here plays the game or touches its files; it only hands the entry in, and it
+// stops loudly instead of handing in a broken one.
+
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +28,12 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// A hand-in with no playable page is not an entry at all, so refuse before copying
+// anything rather than letting the dossier step report a missing index.html later.
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  throw new Error('main.ts: game/index.html is missing — the entry has no page to hand in');
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
