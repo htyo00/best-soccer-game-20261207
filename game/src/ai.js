@@ -175,10 +175,27 @@ export function createAi(world, random) {
     return supportRun(player);
   }
 
+  /** A keeper with the ball distributes it upfield instead of standing on it. */
+  function distributeKeeper(player) {
+    if (player.cool <= 0) {
+      const receiver = pickReceiver(player);
+      if (receiver) {
+        player.cool = 1.2;
+        return { mx: 0, my: 0, sprint: false, pass: true, passTarget: { x: receiver.x, y: receiver.y } };
+      }
+    }
+    // Nobody open yet (or waiting to pass): step upfield a touch, then try again.
+    const dir = world.attackDir(player.team);
+    return steer(player, player.x + dir * 60, CENTRE.y, false);
+  }
+
   /** One command for one AI-driven shirt. */
   function decide(player) {
+    if (state.ball.owner === player) {
+      if (player.role === 'GK') return distributeKeeper(player);
+      return driveCarrier(player);
+    }
     if (player.role === 'GK') return guardGoal(player);
-    if (state.ball.owner === player) return driveCarrier(player);
     if (state.ball.owner && state.ball.owner.team === player.team) return supportRun(player);
     return defend(player);
   }

@@ -46,7 +46,7 @@ export function createWorld(random) {
         team, index, role: slot.role, number: slot.number,
         x: 0, y: 0, vx: 0, vy: 0, dirX: team === 0 ? 1 : -1, dirY: 0,
         stamina: STAMINA.max, speed: slot.speed,
-        pressTimer: 0, saveCool: 0, cool: 0, controlled: false,
+        pressTimer: 0, trapCool: 0, saveCool: 0, cool: 0, controlled: false,
         homeX: 0, homeY: 0,
       });
     }
@@ -307,6 +307,7 @@ export function createWorld(random) {
     }
     if (player.cool > 0) player.cool -= dt;
     if (player.saveCool > 0) player.saveCool -= dt;
+    if (player.trapCool > 0) player.trapCool -= dt;
   }
 
   /** During a stoppage the shirts walk back to their shape and the ball stays put. */
@@ -438,6 +439,7 @@ export function createWorld(random) {
     let best = null;
     let bestDistance = Infinity;
     for (const player of players) {
+      if (player.trapCool > 0) continue;
       const limit = player.role === 'GK' ? 22 : TRAP_RADIUS;
       const maxSpeed = player.role === 'GK' ? 950 : TRAP_MAX_SPEED;
       if (speed > maxSpeed) continue;
@@ -470,6 +472,9 @@ export function createWorld(random) {
     carrier.pressTimer += dt;
     if (carrier.pressTimer >= PRESS_SECONDS) {
       carrier.pressTimer = 0;
+      // The tackled shirt cannot win the loose ball straight back: the presser
+      // (or a team-mate) gets a beat to take it, or the press means nothing.
+      carrier.trapCool = 0.8;
       ball.owner = null;
       const away = Math.atan2(carrier.y - CENTRE.y, carrier.x - CENTRE.x);
       ball.vx = Math.cos(away) * 150 + random.range(-60, 60);
